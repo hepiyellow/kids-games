@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="כוח בבית">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2447E8">
+<link rel="apple-touch-icon" href="icon.png">
+<title>כוח בבית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+/* Layout: one phone-width column, hairline-divided sections, one accent-filled workout card, fixed bottom tabs. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --surface-2:#E8ECF3; --ink:#101828; --muted:#566074; --line:#D6DCE7;
+  --accent:#2447E8; --accent-ink:#FFFFFF; --accent-soft:#DFE6FF;
+  --good:#12805A; --good-soft:#DAF2E8; --warn-soft:#FFF0CC; --warn-ink:#6B4A00;
+  --f-display:'Rubik','Heebo',system-ui,sans-serif;
+  --f-body:'Heebo',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1220; --surface:#161C2D; --surface-2:#1F2740; --ink:#EDF0F8; --muted:#A0AAC0; --line:#2A3350;
+    --accent:#8CA3FF; --accent-ink:#0B1026; --accent-soft:#222C57;
+    --good:#4FD39B; --good-soft:#173C30; --warn-soft:#3A2F12; --warn-ink:#F3CC73;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1220; --surface:#161C2D; --surface-2:#1F2740; --ink:#EDF0F8; --muted:#A0AAC0; --line:#2A3350;
+  --accent:#8CA3FF; --accent-ink:#0B1026; --accent-soft:#222C57;
+  --good:#4FD39B; --good-soft:#173C30; --warn-soft:#3A2F12; --warn-ink:#F3CC73;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 16px/1.5 var(--f-body);
+  padding-block:16px 104px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#app{max-width:560px;margin-inline:auto;min-width:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font-size:14px;color:var(--muted)}
+.day-title{font-size:36px;font-weight:700;margin-top:2px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* day strip */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-block:18px 22px}
+.dchip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 9px;border-radius:12px;background:var(--surface-2);color:var(--muted);font:600 15px var(--f-display)}
+.dchip .mk{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.dchip.home .mk{border-radius:2px;background:var(--accent)}
+.dchip.done .mk{width:auto;height:auto;background:none;color:var(--good);font-size:13px;line-height:8px;padding-block:2px}
+.dchip.today{background:var(--accent);color:var(--accent-ink)}
+.dchip.today .mk{background:var(--accent-ink)}
+.dchip.today.done .mk{background:none;color:var(--accent-ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;border:1.5px solid transparent;font-weight:700;text-decoration:none;background:var(--accent-ink);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 14px;border-radius:10px;font-size:14px}
+.btn.block{display:flex;width:100%}
+
+/* hero workout card */
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:20px;display:grid;gap:14px}
+.hero .tag{font-size:14px;opacity:.88}
+.hero h2{font-size:28px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:14px;background:color-mix(in srgb,var(--accent-ink) 16%,transparent)}
+.hero .btn{justify-self:start}
+
+.sec{margin-top:30px}
+.sec>h2{font-size:19px;font-weight:600;margin-bottom:6px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .r-end{color:var(--muted);font-size:14px;text-align:end;font-variant-numeric:tabular-nums}
+.row b{font-weight:500}
+.pips{display:flex;gap:8px;margin-block:8px 6px}
+.pip{width:44px;height:10px;border-radius:5px;background:var(--surface-2)}
+.pip.on{background:var(--good)}
+
+/* week */
+.wk{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.wk:first-of-type{border-top:0}
+.wk .dn{font:600 17px var(--f-display);color:var(--muted)}
+.wk.today .dn{color:var(--accent)}
+.wk ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+.wk li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.wk li .t{color:var(--muted);font-size:14px}
+.homeitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);text-decoration:none;font-weight:500}
+.okmark{color:var(--good);font-weight:700;font-size:14px}
+
+/* workout */
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-weight:500}
+.prog{display:flex;align-items:center;gap:12px;margin-block:16px 18px}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--good);border-radius:5px}
+.prog span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.exlist{display:grid;gap:14px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.ex h3{font-size:19px;font-weight:600}
+.ex .tgt{display:inline-block;margin-inline-start:8px;font:500 14px var(--f-body);color:var(--accent)}
+.cue{font-size:14px;color:var(--muted)}
+.last{font-size:14px;font-variant-numeric:tabular-nums}
+.sug{font-size:14px;background:var(--warn-soft);color:var(--warn-ink);padding:8px 12px;border-radius:10px}
+.sets{display:grid;gap:8px}
+.set,.sethead{display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:8px;align-items:center}
+.noW .set,.noW .sethead{grid-template-columns:26px 1fr 52px}
+.sethead{font-size:13px;color:var(--muted);text-align:center}
+.set .n{text-align:center;color:var(--muted);font:600 15px var(--f-display)}
+.set input,.field input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font:600 18px var(--f-display);font-variant-numeric:tabular-nums;padding:0 10px}
+.set input{text-align:center}
+.set input::placeholder{color:var(--muted);font-weight:400}
+.set.done input{background:var(--good-soft);border-color:transparent}
+.chk{width:52px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--line);display:grid;place-items:center;padding:0}
+.set.done .chk{background:var(--good);border-color:var(--good);color:var(--surface)}
+@media (prefers-reduced-motion:no-preference){.chk,.bar i{transition:background .15s,width .25s}}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.stat b{display:block;font:700 32px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:4px 10px;margin-bottom:4px}
+.chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chart{display:block;width:100%;height:auto;direction:ltr;unicode-bidi:isolate}
+.ch-g{stroke:var(--line);stroke-width:1}
+.ch-t{fill:var(--muted);font:11px var(--f-body)}
+.ch-v{fill:var(--ink);font:600 12px var(--f-display)}
+.ch-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ch-area{fill:var(--accent-soft)}
+.ch-dot{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.ch-dot.last{fill:var(--accent)}
+.empty{padding:20px 0;color:var(--muted)}
+details.sess{border-top:1px solid var(--line);padding:12px 0}
+details.sess summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-weight:500;list-style:none}
+details.sess summary::-webkit-details-marker{display:none}
+details.sess .inner{display:grid;gap:6px;margin-top:10px;font-size:14px}
+details.sess .inner div{display:flex;justify-content:space-between;gap:10px}
+
+/* me */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:10px 14px}
+.field{display:grid;gap:6px;min-width:0}
+.field label{font-size:14px;color:var(--muted)}
+.field input{text-align:start}
+.err{color:var(--warn-ink);background:var(--warn-soft);padding:8px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.switch{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.tips{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:8px}
+textarea#bk{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,monospace;direction:ltr}
+details.more{border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-weight:500;min-height:36px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+/* banner, tabs, toast */
+.banner{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between;background:var(--warn-soft);color:var(--warn-ink);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.banner .btn{background:var(--warn-ink);color:var(--warn-soft)}
+.banner .btn.ghost{background:transparent;color:var(--warn-ink);border-color:currentColor}
+.bn-actions{display:flex;gap:8px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#tabs ul{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(4,1fr);max-width:560px}
+#tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border-radius:12px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:500}
+#tabs a[aria-current="page"]{color:var(--accent)}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+</style>
+</head>
+<body>
+<div id="app" dir="rtl" lang="he">
+  <div id="banner"></div>
+  <main id="view"></main>
+</div>
+<nav id="tabs" dir="rtl" aria-label="ניווט ראשי">
+  <ul>
+    <li><a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>היום</a></li>
+    <li><a href="#week" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>שבוע</a></li>
+    <li><a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>התקדמות</a></li>
+    <li><a href="#me" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>אני</a></li>
+  </ul>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+document.documentElement.lang="he";
+document.documentElement.dir="rtl";
+
+/* ---------- data ---------- */
+var KEY="koach-babayit-v1";
+var DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+var SHORT=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+var MONTHS=["בינואר","בפברואר","במרץ","באפריל","במאי","ביוני","ביולי","באוגוסט","בספטמבר","באוקטובר","בנובמבר","בדצמבר"];
+
+var EX={
+  pullup:{n:"מתח",sets:3,lo:3,hi:8,metric:"reps",wLabel:"+ק״ג",cue:"תלייה מלאה בהתחלה, סנטר מעל המוט בסוף. אם עוד לא יוצא: גומייה שעוזרת מלמעלה, או ירידה איטית מלמעלה."},
+  dbpress:{n:"לחיצת חזה עם משקולות על המיטה",sets:3,lo:8,hi:12,metric:"weight",cue:"שוכבים על הגב על קצה המיטה, מרפקים בזווית ולא פתוחים לצדדים. המשקל הוא למשקולת אחת."},
+  dbrow:{n:"חתירה במשקולת ביד אחת",sets:3,lo:8,hi:12,per:" לכל יד",metric:"weight",cue:"יד וברך אחת על המיטה, גב ישר. מושכים את המרפק לכיוון הירך."},
+  curl:{n:"כפיפת מרפקים",sets:3,lo:10,hi:12,metric:"weight",cue:"מרפקים צמודים לגוף, בלי להניף את הגב. ירידה איטית."},
+  shoulder:{n:"לחיצת כתפיים בעמידה",sets:3,lo:8,hi:12,metric:"weight",cue:"בטן מכווצת, בלי לקער את הגב התחתון. המשקל הוא למשקולת אחת."},
+  triceps:{n:"פשיטת מרפקים עם גומייה",sets:3,lo:12,hi:15,metric:"reps",noW:true,cue:"מרפקים קבועים ליד הגוף, מיישרים עד הסוף ומחזירים לאט."},
+  goblet:{n:"סקוואט עם משקולת בחזה",sets:3,lo:10,hi:12,metric:"weight",cue:"משקולת צמודה לחזה, ברכיים לכיוון האצבעות, גב ישר."},
+  lunge:{n:"לאנג׳ קדימה",sets:3,lo:8,hi:10,per:" לכל רגל",metric:"weight",cue:"צעד ארוך, הברך האחורית יורדת לכיוון הרצפה, הגו זקוף. המשקל הוא למשקולת אחת."},
+  bridge:{n:"גשר ישבן",sets:3,lo:12,hi:15,metric:"weight",cue:"כתפיים על קצה המיטה, דוחפים למעלה עם הישבן ומכווצים שנייה. אפשר להניח משקולת על האגן."},
+  calf:{n:"הרמות עקבים",sets:3,lo:12,hi:15,metric:"weight",cue:"עולים לאט עד הסוף, יורדים לאט. אפשר להחזיק משקולת."},
+  plank:{n:"פלאנק",sets:3,lo:30,hi:45,metric:"sec",noW:true,cue:"גוף ישר מהראש עד העקבים, בטן מכווצת, בלי להפיל את האגן. רושמים שניות."},
+  legraise:{n:"הרמות רגליים בשכיבה",sets:3,lo:8,hi:12,metric:"reps",noW:true,cue:"הגב התחתון צמוד לרצפה, מורידים לאט בלי לנוח למטה."}
+};
+var PLANS={
+  A:{name:"פלג גוף עליון וידיים",short:"עליון וידיים",mins:"35–40 דקות",ex:["pullup","dbpress","dbrow","curl","shoulder","triceps"],note:""},
+  B:{name:"רגליים וליבה",short:"רגליים וליבה",mins:"30–35 דקות",ex:["goblet","lunge","bridge","calf","plank","legraise"],note:"מינון מתון, כדי להגיע רענן לכדורסל."}
+};
+var WEEK={
+  0:[{l:"חדר כושר",t:""},{l:"כדורסל",t:"ערב · שעה וחצי"}],
+  1:[{l:"חדר כושר",t:"16:00–17:00"},{l:"כדורסל",t:"20:00–21:30"}],
+  2:[{l:"לוחמי האור",t:""}],
+  3:[{home:"A"}],
+  4:[{l:"חדר כושר",t:"כשעה"},{l:"כדורסל",t:"שעה וחצי"}],
+  5:[{home:"B"}],
+  6:[{l:"כדורסל",t:"שעה וחצי"}]
+};
+
+/* ---------- storage ---------- */
+function defaults(){return{profile:{kg:"",cm:"",hist:[]},logs:{},rem:{on:true,wed:"14:30",fri:"10:00"},dismissed:""}}
+var storageOK=true;
+function merge(base,o){
+  if(!o||typeof o!=="object")return base;
+  Object.keys(base).forEach(function(k){
+    if(o[k]===undefined)return;
+    if(base[k]&&typeof base[k]==="object"&&!Array.isArray(base[k])&&typeof o[k]==="object"&&o[k]!==null&&k!=="logs"){
+      Object.keys(o[k]).forEach(function(j){base[k][j]=o[k][j]});
+    }else base[k]=o[k];
+  });
+  return base;
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw)return merge(defaults(),JSON.parse(raw))}catch(e){}
+  return defaults();
+}
+var S=load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;renderBanner()}
+}
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch(e){storageOK=false}
+
+/* ---------- helpers ---------- */
+function $(s){return document.querySelector(s)}
+function pad(n){return n<10?"0"+n:""+n}
+function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function shortDate(k){var d=parseKey(k);return d.getDate()+"/"+(d.getMonth()+1)}
+function num(v){var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
+function fmt(n){return Number.isInteger(n)?String(n):String(Math.round(n*10)/10)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ekey(date,plan){return date+"_"+plan}
+function planOf(dow){return dow===3?"A":dow===5?"B":null}
+function remindTime(dow){return dow===3?S.rem.wed:dow===5?S.rem.fri:null}
+function entriesDesc(){
+  return Object.keys(S.logs).map(function(k){return S.logs[k]}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+}
+function doneSets(e,id){return((e.sets||{})[id]||[]).filter(function(s){return s&&s.d&&num(s.r)>0})}
+function hasDone(e){return Object.keys(e.sets||{}).some(function(id){return doneSets(e,id).length>0})}
+function lastSets(id,exceptKey){
+  var es=entriesDesc();
+  for(var i=0;i<es.length;i++){
+    if(ekey(es[i].date,es[i].plan)===exceptKey)continue;
+    var ds=doneSets(es[i],id);if(ds.length)return ds;
+  }
+  return null;
+}
+function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x}
+function finishedThisWeek(){var s=dkey(weekStart(new Date()));return entriesDesc().filter(function(e){return e.finished&&e.date>=s}).length}
+function doneThisWeek(p){var s=dkey(weekStart(new Date()));return entriesDesc().some(function(e){return e.finished&&e.plan===p&&e.date>=s})}
+function target(ex){return'<bdi dir="ltr">'+ex.sets+" × "+ex.lo+"–"+ex.hi+'</bdi>'+(ex.metric==="sec"?" שניות":"")+(ex.per||"")}
+function setLabel(ex,s){
+  var r=num(s.r),w=num(s.w);
+  if(ex.metric==="sec")return r+" שנ׳";
+  if(!ex.noW&&w>0)return fmt(w)+" ק״ג × "+r;
+  return r+" חזרות";
+}
+function suggestion(id,last){
+  var ex=EX[id];
+  if(!last||last.length<ex.sets)return"";
+  if(!last.every(function(s){return num(s.r)>=ex.hi}))return"";
+  var hasW=!ex.noW&&last.some(function(s){return num(s.w)>0});
+  return hasW?"בפעם הקודמת הגעת לטווח העליון בכל הסטים. אפשר לנסות משקל קצת יותר גבוה.":"בפעם הקודמת הגעת לטווח העליון בכל הסטים. נסה להוסיף עוד חזרה או שניות.";
+}
+function seriesFor(id){
+  var ex=EX[id],es=entriesDesc().slice().reverse(),usesW=false;
+  if(!ex.noW)es.forEach(function(e){doneSets(e,id).forEach(function(s){if(num(s.w)>0)usesW=true})});
+  var pts=[];
+  es.forEach(function(e){
+    var ds=doneSets(e,id);if(!ds.length)return;
+    var v=Math.max.apply(null,ds.map(function(s){return usesW?(num(s.w)||0):num(s.r)}));
+    pts.push({k:e.date,v:v});
+  });
+  return{pts:pts,unit:usesW?"ק״ג":(ex.metric==="sec"?"שניות":"חזרות")};
+}
+function bestOf(id){
+  var bw=0,br=0;
+  entriesDesc().forEach(function(e){doneSets(e,id).forEach(function(s){bw=Math.max(bw,num(s.w)||0);br=Math.max(br,num(s.r)||0)})});
+  return{w:bw,r:br};
+}
+var tt;
+function toast(m){var el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(function(){el.hidden=true},2600)}
+
+/* ---------- chart ---------- */
+function nice(r){if(!(r>0))return 1;var p=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function chartSVG(pts,unit,zero){
+  var W=320,H=180,L=38,R=16,T=18,B=28,i,t;
+  var vs=pts.map(function(p){return p.v});
+  var hi=Math.max.apply(null,vs),lo=zero?0:Math.min.apply(null,vs);
+  if(!zero){var pad2=Math.max((hi-lo)*0.2,1);lo-=pad2;hi+=pad2}
+  var step=nice((hi-lo)/4);
+  lo=zero?0:Math.floor(lo/step)*step;
+  var top=Math.ceil(hi/step)*step;if(top<=lo)top=lo+step;
+  function px(i){return pts.length===1?(L+(W-L-R)/2):L+(W-L-R)*i/(pts.length-1)}
+  function py(v){return T+(H-T-B)*(1-(v-lo)/(top-lo))}
+  var g="";
+  for(t=lo;t<=top+1e-9;t+=step){var y=py(t);g+='<line class="ch-g" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text class="ch-t" x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(t)+'</text>'}
+  var d="",dots="",labs="";
+  for(i=0;i<pts.length;i++){
+    var x=px(i),yy=py(pts[i].v);
+    d+=(i?"L":"M")+x.toFixed(1)+","+yy.toFixed(1);
+    dots+='<circle class="ch-dot'+(i===pts.length-1?" last":"")+'" cx="'+x.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(i===pts.length-1?5:4)+'"/>';
+    if(pts.length<=7||i===pts.length-1)labs+='<text class="ch-v" x="'+x.toFixed(1)+'" y="'+(yy-10).toFixed(1)+'" text-anchor="middle">'+fmt(pts[i].v)+'</text>';
+  }
+  var area=pts.length>1?'<path class="ch-area" d="'+d+"L"+px(pts.length-1).toFixed(1)+","+py(lo).toFixed(1)+"L"+px(0).toFixed(1)+","+py(lo).toFixed(1)+'Z"/>':"";
+  var line=pts.length>1?'<path class="ch-line" d="'+d+'"/>':"";
+  var xl=pts.length===1?'<text class="ch-t" x="'+px(0)+'" y="'+(H-8)+'" text-anchor="middle">'+shortDate(pts[0].k)+'</text>':
+    '<text class="ch-t" x="'+px(0)+'" y="'+(H-8)+'" text-anchor="start">'+shortDate(pts[0].k)+'</text><text class="ch-t" x="'+px(pts.length-1)+'" y="'+(H-8)+'" text-anchor="end">'+shortDate(pts[pts.length-1].k)+'</text>';
+  return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="גרף ב'+esc(unit)+'">'+g+area+line+dots+labs+xl+'</svg>';
+}
+
+/* ---------- reminders ---------- */
+function reminderDue(){
+  if(!S.rem.on)return null;
+  var d=new Date(),dow=d.getDay(),p=planOf(dow),t=remindTime(dow);
+  if(!p||!t)return null;
+  var m=t.split(":");
+  if(d.getHours()*60+d.getMinutes()<(+m[0])*60+(+m[1]))return null;
+  if(doneThisWeek(p))return null;
+  if(S.dismissed===dkey(d)+p)return null;
+  return p;
+}
+function renderBanner(){
+  var h="";
+  if(!storageOK)h+='<div class="banner"><span>הדפדפן לא מאפשר לשמור נתונים כאן. אימונים שתרשום יימחקו כשתסגור את הדף.</span></div>';
+  var p=reminderDue();
+  if(p&&route.indexOf("workout")!==0){
+    h+='<div class="banner" role="status"><span><b>יש לך אימון היום.</b> '+PLANS[p].short+'. אל תשכח.</span><span class="bn-actions"><a class="btn sm" href="#workout-'+p.toLowerCase()+'">פתח</a><button class="btn sm ghost" data-act="dismiss" data-plan="'+p+'">אחר כך</button></span></div>';
+  }
+  $("#banner").innerHTML=h;
+}
+
+/* ---------- routing ---------- */
+var ROUTES=["today","week","progress","me","workout-a","workout-b"];
+var route="today";
+var ui={chartEx:"pullup",confirmReset:false};
+function parseRoute(){var h=(location.hash||"").replace("#","");return ROUTES.indexOf(h)>=0?h:"today"}
+function curPlan(){return route==="workout-b"?"B":"A"}
+
+/* ---------- views ---------- */
+function stripHTML(dow){
+  var h='<div class="strip" role="list">';
+  for(var i=0;i<7;i++){
+    var p=planOf(i),cls="dchip"+(i===dow?" today":"")+(p?" home":"")+(p&&doneThisWeek(p)?" done":"");
+    h+='<div class="'+cls+'" role="listitem" aria-label="יום '+DAYS[i]+(p?(", אימון ביתי"+(doneThisWeek(p)?", בוצע":"")):"")+'"><span>'+SHORT[i]+'</span><span class="mk" aria-hidden="true">'+(p&&doneThisWeek(p)?"✓":"")+'</span></div>';
+  }
+  return h+"</div>";
+}
+function exRowsHTML(p){
+  return PLANS[p].ex.map(function(id){var ex=EX[id];return'<div class="row"><b>'+ex.n+'</b><span class="r-end">'+target(ex)+'</span></div>'}).join("");
+}
+function heroHTML(p){
+  var pl=PLANS[p],today=dkey(new Date()),en=S.logs[ekey(today,p)];
+  var fin=en&&en.finished,started=en&&hasDone(en);
+  var label=fin?"צפה באימון":started?"המשך אימון":"התחל אימון";
+  var rt=remindTime(new Date().getDay());
+  var h='<section class="hero"><div class="tag">'+(fin?"האימון של היום · בוצע":"האימון של היום")+'</div><h2>'+pl.name+'</h2><div class="pills"><span class="pill">'+pl.mins+'</span><span class="pill">'+pl.ex.length+' תרגילים</span>';
+  if(S.rem.on&&rt&&!fin)h+='<span class="pill">תזכורת ב־'+rt+'</span>';
+  h+='</div>'+(pl.note?'<p class="small">'+pl.note+'</p>':'')+'<a class="btn" href="#workout-'+p.toLowerCase()+'">'+label+'</a></section>';
+  h+='<section class="sec"><h2>מה בתוכנית</h2>'+exRowsHTML(p)+'</section>';
+  return h;
+}
+function scheduleHTML(dow){
+  var h='<section class="sec"><h2>הלו״ז להיום</h2>';
+  WEEK[dow].forEach(function(it){h+='<div class="row"><b>'+it.l+'</b><span class="r-end">'+it.t+'</span></div>'});
+  return h+'</section>';
+}
+function nextHomeHTML(dow){
+  for(var k=1;k<=7;k++){
+    var d=(dow+k)%7,p=planOf(d);
+    if(p){
+      var when=k===1?"מחר":"ביום "+DAYS[d];
+      return'<section class="sec"><h2>האימון הביתי הבא</h2><div class="row"><b>'+PLANS[p].name+'</b><span class="r-end">'+when+'</span></div><p class="muted small">פספסת אימון השבוע? אפשר לעשות אותו בכל יום פנוי.</p><div class="actions"><a class="btn primary" href="#workout-'+p.toLowerCase()+'">להתחיל עכשיו</a></div></section>';
+    }
+  }
+  return"";
+}
+function renderToday(){
+  var now=new Date(),dow=now.getDay(),p=planOf(dow);
+  var h='<header><div class="eyebrow">'+now.getDate()+" "+MONTHS[now.getMonth()]+'</div><h1 class="day-title">יום '+DAYS[dow]+'</h1></header>';
+  h+=stripHTML(dow);
+  h+=p?heroHTML(p):scheduleHTML(dow)+nextHomeHTML(dow);
+  var n=finishedThisWeek();
+  h+='<section class="sec"><h2>אימונים ביתיים השבוע</h2><div class="pips" aria-hidden="true"><span class="pip'+(n>0?" on":"")+'"></span><span class="pip'+(n>1?" on":"")+'"></span></div><p class="muted small">'+Math.min(n,2)+' מתוך 2. שני אימונים בשבוע, בנוסף לכל מה שיש לך בחדר הכושר ובכדורסל.</p></section>';
+  return h;
+}
+function renderWeek(){
+  var dow=new Date().getDay();
+  var h='<header><h1 class="day-title">השבוע</h1><p class="muted">הלו״ז הקבוע, והשניים שהוספנו בבית.</p></header><div style="margin-top:14px">';
+  for(var i=0;i<7;i++){
+    h+='<div class="wk'+(i===dow?" today":"")+'"><div class="dn">'+DAYS[i]+'</div><ul>';
+    WEEK[i].forEach(function(it){
+      if(it.home){
+        var d=doneThisWeek(it.home);
+        h+='<li><a class="homeitem" style="flex:1" href="#workout-'+it.home.toLowerCase()+'"><span>'+PLANS[it.home].name+'</span><span class="'+(d?"okmark":"small muted")+'">'+(d?"בוצע ✓":"בבית")+'</span></a></li>';
+      }else h+='<li><span>'+it.l+'</span><span class="t">'+it.t+'</span></li>';
+    });
+    h+='</ul></div>';
+  }
+  h+='</div><section class="sec"><h2>למה רביעי ושישי</h2><p class="muted">אלה הימים הפנויים. שני אימוני כוח קצרים, עם מנוחה לפני ואחרי הכדורסל. ביום שישי הרגליים במינון מתון, כי למחרת יש כדורסל. בחדר הכושר המאמן קובע את התוכנית, והאפליקציה משלימה אותה.</p></section>';
+  return h;
+}
+function renderWorkout(p){
+  var pl=PLANS[p],today=dkey(new Date()),k=ekey(today,p),en=S.logs[k]||null;
+  var h='<a class="back" href="#today">→ חזרה</a><header><div class="eyebrow">אימון ביתי · '+pl.mins+'</div><h1 class="day-title" style="font-size:30px">'+pl.name+'</h1></header>';
+  h+='<p class="muted small" style="margin-top:8px">מתחילים בכמה דקות חימום: סיבובי כתפיים, קפיצות קלות וסט קל. משקל שמאפשר טכניקה נקייה, לא מקסימום.'+(pl.note?" "+pl.note:"")+'</p>';
+  h+='<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="pcount"></span></div><div class="exlist">';
+  pl.ex.forEach(function(id){
+    var ex=EX[id],last=lastSets(id,k),sug=suggestion(id,last);
+    h+='<article class="ex'+(ex.noW?" noW":"")+'"><div><h3>'+ex.n+'<span class="tgt">'+target(ex)+'</span></h3></div><p class="cue">'+ex.cue+'</p>';
+    if(last)h+='<p class="last"><span class="muted">בפעם הקודמת:</span> '+last.map(function(s){return setLabel(ex,s)}).join(" · ")+'</p>';
+    if(sug)h+='<p class="sug">'+sug+'</p>';
+    h+='<div class="sets"><div class="sethead"><span></span>'+(ex.noW?"":'<span>'+(ex.wLabel||"ק״ג")+'</span>')+'<span>'+(ex.metric==="sec"?"שניות":"חזרות")+'</span><span></span></div>';
+    for(var i=0;i<ex.sets;i++){
+      var set=en&&en.sets&&en.sets[id]&&en.sets[id][i],lw=last?last[Math.min(i,last.length-1)]:null;
+      var wv=set&&set.w!==undefined?set.w:(lw&&!ex.noW?lw.w:""),rv=set&&set.r!==undefined?set.r:"",ph=lw?String(lw.r):String(ex.lo);
+      var dn=set&&set.d;
+      h+='<div class="set'+(dn?" done":"")+'" data-ex="'+id+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span>';
+      if(!ex.noW)h+='<input class="w" id="w-'+id+'-'+i+'" inputmode="decimal" dir="ltr" autocomplete="off" aria-label="משקל, סט '+(i+1)+'" value="'+esc(wv)+'" placeholder="0">';
+      h+='<input class="r" id="r-'+id+'-'+i+'" inputmode="numeric" dir="ltr" autocomplete="off" aria-label="'+(ex.metric==="sec"?"שניות":"חזרות")+', סט '+(i+1)+'" value="'+esc(rv)+'" placeholder="'+esc(ph)+'">';
+      h+='<button class="chk" type="button" data-act="toggle" aria-pressed="'+(dn?"true":"false")+'" aria-label="סט '+(i+1)+' בוצע"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>';
+    }
+    h+='</div></article>';
+  });
+  h+='</div><div style="margin-top:20px"><button class="btn primary block" type="button" data-act="finish">'+(en&&en.finished?"האימון נשמר · עדכן":"סיימתי אימון")+'</button></div>';
+  return h;
+}
+function sessionsHTML(){
+  var es=entriesDesc().filter(hasDone).slice(0,10);
+  if(!es.length)return"";
+  var h='<section class="sec"><h2>האימונים האחרונים</h2>';
+  es.forEach(function(e){
+    var total=0,body="";
+    PLANS[e.plan].ex.forEach(function(id){
+      var ds=doneSets(e,id);if(!ds.length)return;
+      total+=ds.length;
+      body+='<div><b>'+EX[id].n+'</b><span class="muted">'+ds.map(function(s){return setLabel(EX[id],s)}).join(" · ")+'</span></div>';
+    });
+    h+='<details class="sess"><summary><span>'+DAYS[parseKey(e.date).getDay()]+" "+shortDate(e.date)+" · "+PLANS[e.plan].short+'</span><span class="muted">'+total+' סטים</span></summary><div class="inner">'+body+'</div></details>';
+  });
+  return h+'</section>';
+}
+function bodyChartHTML(){
+  var hist=(S.profile.hist||[]).slice().sort(function(a,b){return a.k<b.k?-1:1});
+  if(hist.length<2)return"";
+  return'<section class="sec"><h2>משקל גוף</h2>'+chartSVG(hist.map(function(x){return{k:x.k,v:x.v}}),"ק״ג",false)+'</section>';
+}
+function renderProgress(){
+  var es=entriesDesc(),fin=es.filter(function(e){return e.finished}).length,sets=0;
+  es.forEach(function(e){Object.keys(e.sets||{}).forEach(function(id){sets+=doneSets(e,id).length})});
+  var h='<header><h1 class="day-title">התקדמות</h1></header>';
+  h+='<div class="stats"><div class="stat"><b>'+fin+'</b><span>אימונים שהושלמו</span></div><div class="stat"><b>'+sets+'</b><span>סטים שבוצעו</span></div><div class="stat"><b>'+Math.min(finishedThisWeek(),2)+'/2</b><span>השבוע</span></div></div>';
+  var ids=PLANS.A.ex.concat(PLANS.B.ex);
+  h+='<section class="sec"><h2>תרגיל</h2><div class="chips" role="group" aria-label="בחירת תרגיל">';
+  ids.forEach(function(id){h+='<button class="chip" type="button" data-act="pick" data-id="'+id+'" aria-pressed="'+(ui.chartEx===id?"true":"false")+'">'+EX[id].n+'</button>'});
+  h+='</div>';
+  var ser=seriesFor(ui.chartEx);
+  if(ser.pts.length){
+    h+='<p class="muted small" style="margin-bottom:4px">'+EX[ui.chartEx].n+' · הערך הגבוה בכל אימון ('+ser.unit+')</p>'+chartSVG(ser.pts,ser.unit,true);
+  }else if(!es.some(hasDone)){
+    h+='<p class="empty">עוד אין אימונים רשומים. אחרי האימון הראשון יופיעו כאן גרף לכל תרגיל ורשימת אימונים. <a href="#today" style="color:var(--accent)">לאימון של היום</a></p>';
+  }else{
+    h+='<p class="empty">התרגיל הזה עוד לא נרשם באף אימון.</p>';
+  }
+  h+='</section>'+bodyChartHTML()+sessionsHTML();
+  return h;
+}
+function renderMe(){
+  var pr=S.profile,kg=num(pr.kg);
+  var h='<header><h1 class="day-title">אני</h1></header>';
+  h+='<section class="sec"><h2>הגוף שלי</h2><div class="grid2"><div class="field"><label for="kg">משקל (ק״ג)</label><input id="kg" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(pr.kg)+'"></div><div class="field"><label for="cm">גובה (ס״מ)</label><input id="cm" inputmode="numeric" dir="ltr" autocomplete="off" value="'+esc(pr.cm)+'"></div></div><button class="btn primary" type="button" data-act="saveprofile">שמור</button><p id="perr" class="err" role="alert" hidden></p><p class="muted small" style="margin-top:10px">כל שמירה של משקל נרשמת בגרף. כדאי לעדכן פעם בשבועיים בערך.</p></section>';
+  h+=bodyChartHTML();
+  h+='<section class="sec"><h2>כוח ביחס למשקל הגוף</h2>';
+  var rows="",any=false;
+  ["pullup","dbpress","dbrow","curl","shoulder","goblet","lunge"].forEach(function(id){
+    var b=bestOf(id),ex=EX[id];
+    if(id==="pullup"){
+      if(b.r>0){any=true;rows+='<div class="row"><b>מתח</b><span class="r-end">'+b.r+' חזרות'+(b.w>0?" עם +"+fmt(b.w)+" ק״ג":"")+(kg?" · במשקל גוף של "+fmt(kg)+" ק״ג":"")+'</span></div>'}
+    }else if(b.w>0){any=true;rows+='<div class="row"><b>'+ex.n+'</b><span class="r-end">'+fmt(b.w)+' ק״ג למשקולת'+(kg?" · "+Math.round(b.w/kg*100)+"% ממשקל הגוף":"")+'</span></div>'}
+  });
+  if(any){
+    h+=rows+(kg?"":'<p class="muted small">שמור משקל גוף למעלה כדי לראות את האחוזים.</p>')+'<p class="muted small" style="margin-top:8px">זה מדד להשוות אותך לעצמך לאורך חודשים. אין כאן ציון טוב או רע.</p>';
+  }else h+='<p class="empty">יופיע כאן אחרי שתרשום משקלים וחזרות באימון.</p>';
+  h+='</section>';
+  h+='<section class="sec"><h2>אוכל ושתייה</h2><ul class="tips"><li>חלבון בכל ארוחה: ביצים, גבינות, יוגורט, עוף, דגים, קטניות, טחינה.</li><li>שעתיים עד שלוש לפני כדורסל או אימון: ארוחה עם פחמימות, כמו אורז, פסטה, לחם או פירות. לא להגיע רעב.</li><li>אחרי אימון, בתוך שעה־שעתיים: משהו עם חלבון ופחמימה.</li><li>מים לאורך כל היום, במיוחד בימי כדורסל.</li><li>שינה טובה. בה השרירים נבנים.</li></ul><p class="muted small" style="margin-top:10px">כמה בדיוק לאכול תלוי בגיל, בגדילה ובעומס. מספר מדויק אפשר לקבל מדיאטנית ספורט.</p></section>';
+  h+='<section class="sec"><h2>תזכורות</h2><label class="switch" for="remOn"><input type="checkbox" id="remOn" data-rem="on"'+(S.rem.on?" checked":"")+'> תזכורת לאימון בבית</label><div class="grid2"><div class="field"><label for="remWed">יום רביעי</label><input type="time" id="remWed" data-rem="wed" value="'+esc(S.rem.wed)+'"></div><div class="field"><label for="remFri">יום שישי</label><input type="time" id="remFri" data-rem="fri" value="'+esc(S.rem.fri)+'"></div></div><p class="muted small">התזכורת מופיעה בראש האפליקציה כשהיא פתוחה אחרי השעה שנקבעה, ונעלמת אחרי שעשית את האימון. כשהאפליקציה סגורה הדפדפן לא יכול להתריע, אז כדאי להוסיף גם התראה קבועה בשעון של הטלפון.</p></section>';
+  h+='<section class="sec"><h2>הנתונים</h2><p class="muted small">הכול נשמר בדפדפן של הטלפון הזה בלבד. אם תנקה נתוני אתרים או תחליף טלפון, הם יימחקו. גיבוי קטן מונע את זה.</p><details class="more" style="margin-top:10px"><summary>גיבוי ושחזור</summary><div class="actions"><button class="btn ghost sm" type="button" data-act="backup">העתק גיבוי</button><button class="btn ghost sm" type="button" data-act="restore">שחזר מהטקסט</button></div><div class="field" style="margin-top:10px"><label for="bk">טקסט הגיבוי. לשחזור, הדבק כאן גיבוי ולחץ שחזר.</label><textarea id="bk" spellcheck="false"></textarea></div></details><div class="actions" style="margin-top:14px">';
+  if(ui.confirmReset)h+='<button class="btn sm" style="background:var(--warn-ink);color:var(--warn-soft)" type="button" data-act="reset2">כן, למחוק הכול</button><button class="btn ghost sm" type="button" data-act="reset0">ביטול</button>';
+  else h+='<button class="btn ghost sm" type="button" data-act="reset1">מחק את כל הנתונים</button>';
+  h+='</div></section>';
+  return h;
+}
+
+/* ---------- render ---------- */
+function setTabs(){
+  var cur=route.indexOf("workout")===0?"today":route;
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs a"),function(a){
+    if(a.dataset.tab===cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  });
+}
+function updateProgress(){
+  var el=$("#pcount");if(!el)return;
+  var p=curPlan(),en=S.logs[ekey(dkey(new Date()),p)],d=0,t=0;
+  PLANS[p].ex.forEach(function(id){t+=EX[id].sets;if(en&&en.sets&&en.sets[id])d+=en.sets[id].filter(function(s){return s&&s.d}).length});
+  el.textContent=d+" מתוך "+t+" סטים";
+  var bar=$("#pbar");if(bar)bar.style.width=(t?d/t*100:0)+"%";
+}
+function render(){
+  var v=$("#view");
+  try{
+    v.innerHTML=route==="week"?renderWeek():route==="progress"?renderProgress():route==="me"?renderMe():route==="workout-a"?renderWorkout("A"):route==="workout-b"?renderWorkout("B"):renderToday();
+  }catch(e){v.innerHTML='<p class="empty">משהו השתבש בתצוגה. נסה לרענן את הדף.</p>'}
+  setTabs();renderBanner();updateProgress();
+}
+function go(){route=parseRoute();ui.confirmReset=false;render();window.scrollTo(0,0)}
+
+/* ---------- actions ---------- */
+function commitRow(row,toggle){
+  var p=curPlan(),id=row.dataset.ex,i=+row.dataset.i,today=dkey(new Date()),k=ekey(today,p);
+  var en=S.logs[k];if(!en)en=S.logs[k]={date:today,plan:p,finished:false,sets:{}};
+  if(!en.sets)en.sets={};
+  var sets=en.sets[id]||(en.sets[id]=[]);
+  while(sets.length<=i)sets.push({w:"",r:"",d:false});
+  var wI=row.querySelector(".w"),rI=row.querySelector(".r"),cur=sets[i];
+  cur.w=wI?wI.value:"";cur.r=rI.value;
+  if(toggle){
+    if(!(num(rI.value)>0)){rI.focus();toast("כתוב קודם כמה חזרות עשית");return}
+    cur.d=!cur.d;
+    row.classList.toggle("done",cur.d);
+    row.querySelector(".chk").setAttribute("aria-pressed",cur.d?"true":"false");
+  }
+  save();updateProgress();
+}
+function readInt(id){var el=document.getElementById(id);return el?el.value:""}
+function act(name,b){
+  if(name==="toggle")return commitRow(b.closest(".set"),true);
+  if(name==="finish"){
+    var p=curPlan(),en=S.logs[ekey(dkey(new Date()),p)];
+    if(!en||!hasDone(en)){toast("סמן לפחות סט אחד כבוצע");return}
+    en.finished=true;save();toast("האימון נשמר. כל הכבוד");location.hash="#today";return;
+  }
+  if(name==="dismiss"){S.dismissed=dkey(new Date())+b.dataset.plan;save();renderBanner();return}
+  if(name==="pick"){ui.chartEx=b.dataset.id;render();return}
+  if(name==="saveprofile"){
+    var kg=num(readInt("kg")),cm=num(readInt("cm")),err=$("#perr"),msg="";
+    if(readInt("kg")&&(!kg||kg<20||kg>200))msg="המשקל צריך להיות בין 20 ל־200 ק״ג.";
+    else if(readInt("cm")&&(!cm||cm<100||cm>230))msg="הגובה צריך להיות בין 100 ל־230 ס״מ.";
+    if(msg){err.textContent=msg;err.hidden=false;return}
+    S.profile.kg=kg?String(kg):"";S.profile.cm=cm?String(cm):"";
+    if(kg){
+      var k=dkey(new Date()),h=S.profile.hist||[];
+      h=h.filter(function(x){return x.k!==k});h.push({k:k,v:kg});S.profile.hist=h;
+    }
+    save();toast("נשמר");render();return;
+  }
+  if(name==="backup"){
+    var json=JSON.stringify(S),ta=$("#bk");ta.value=json;
+    var done=function(){toast("הגיבוי הועתק. שמור אותו בהודעה לעצמך")};
+    var fallback=function(){ta.focus();ta.select();toast("סמן והעתק את הטקסט ידנית")};
+    try{navigator.clipboard.writeText(json).then(done,fallback)}catch(e){fallback()}
+    return;
+  }
+  if(name==="restore"){
+    var ta2=$("#bk");
+    try{
+      var o=JSON.parse(ta2.value);
+      if(!o||typeof o.logs!=="object"||typeof o.profile!=="object")throw new Error("bad");
+      S=merge(defaults(),o);save();toast("הנתונים שוחזרו");render();
+    }catch(e){toast("הטקסט לא נראה כמו גיבוי תקין")}
+    return;
+  }
+  if(name==="reset1"){ui.confirmReset=true;render();return}
+  if(name==="reset0"){ui.confirmReset=false;render();return}
+  if(name==="reset2"){S=defaults();save();ui.confirmReset=false;toast("הכול נמחק");render();return}
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-act]");
+  if(b)act(b.dataset.act,b);
+});
+document.addEventListener("input",function(e){
+  var row=e.target.closest&&e.target.closest(".set");
+  if(row)commitRow(row,false);
+});
+document.addEventListener("change",function(e){
+  var t=e.target;if(!t.dataset||!t.dataset.rem)return;
+  if(t.dataset.rem==="on")S.rem.on=t.checked;else if(t.value)S.rem[t.dataset.rem]=t.value;
+  save();renderBanner();
+});
+window.addEventListener("hashchange",go);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)renderBanner()});
+setInterval(renderBanner,30000);
+go();
+})();
+</script>
+
+</body>
+</html>
